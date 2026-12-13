@@ -30,6 +30,7 @@ class ExperimentResult:
     detected: bool
     firing_controls: list[str]
     blast_radius: str
+    references: tuple[str, ...] = ()
 
     @property
     def status(self) -> str:
@@ -78,6 +79,7 @@ class Scorecard:
                     "status": r.status,
                     "firing_controls": r.firing_controls,
                     "blast_radius": r.blast_radius,
+                    "references": list(r.references),
                 }
                 for r in self.results
             ],
@@ -105,6 +107,7 @@ def run_experiment(
         detected=detected,
         firing_controls=firing,
         blast_radius=definition.blast_radius,
+        references=definition.references,
     )
 
 

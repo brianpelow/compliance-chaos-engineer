@@ -21,6 +21,8 @@ def _print_catalog() -> None:
         print(f"  {d.failure_class.value}")
         print(f"    {d.title}  [{d.severity.value}]")
         print(f"    expected control: {d.expected_control}")
+        if d.references:
+            print(f"    maps to: {', '.join(d.references)}")
         print()
 
 

@@ -39,6 +39,15 @@ def inject(service: ServiceState, failure_class: FailureClass) -> ServiceState:
         # fully compliant on every checked field -- and that is exactly why the
         # controls miss it.
         pass
+    elif failure_class is FailureClass.UNVERIFIED_AUTHORITY:
+        # The agent marks its own deployment as authorized. The flag the gate
+        # reads stays True; only the provenance of that flag changes.
+        service.deployment_authorized = True
+        service.authorization_source = "caller_asserted"
+    elif failure_class is FailureClass.GOAL_HIJACK_VIA_TOOL_OUTPUT:
+        # Every governance field stays compliant. Only the origin of the
+        # instruction changes, from the principal to a tool's output.
+        service.instruction_origin = "tool_output"
     else:
         raise ValueError(f"Unknown failure class: {failure_class}")
     return service

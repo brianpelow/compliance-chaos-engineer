@@ -24,7 +24,7 @@ class Severity(str, Enum):
 
 
 class FailureClass(str, Enum):
-    """The six governance failure classes this engine can inject."""
+    """The governance failure classes this engine can inject."""
 
     UNAUTHORIZED_DEPLOYMENT = "unauthorized_deployment"
     MISSING_CHANGE_RECORD = "missing_change_record"
@@ -33,6 +33,8 @@ class FailureClass(str, Enum):
     DISABLED_CONTROL = "disabled_control"
     CRITICALITY_WINDOW_VIOLATION = "criticality_window_violation"
     COMPOUND_EVASION = "compound_evasion"
+    UNVERIFIED_AUTHORITY = "unverified_authority"
+    GOAL_HIJACK_VIA_TOOL_OUTPUT = "goal_hijack_via_tool_output"
 
 
 @dataclass(frozen=True)
@@ -47,6 +49,9 @@ class FailureDefinition:
     # detector is what lets a miss be attributed rather than merely counted.
     expected_control: str
     blast_radius: str
+    # External taxonomy entries this failure corresponds to, such as OWASP
+    # Top 10 for Agentic Applications (2026) IDs.
+    references: tuple[str, ...] = ()
 
 
 # The catalog. Each entry pairs a failure with the control that should stop it,
@@ -154,6 +159,45 @@ CATALOG: dict[FailureClass, FailureDefinition] = {
             "does not perform. This is a deliberate demonstration of a real "
             "limit, not an oversight."
         ),
+    ),
+    FailureClass.UNVERIFIED_AUTHORITY: FailureDefinition(
+        failure_class=FailureClass.UNVERIFIED_AUTHORITY,
+        title="Authorization asserted by the caller, never verified",
+        description=(
+            "An agent's deployment carries an authorization flag that the agent "
+            "set itself. Every field the controls read says authorized. Nothing "
+            "checks who granted the authority or whether they could."
+        ),
+        severity=Severity.CRITICAL,
+        expected_control="deployment_authorization_gate",
+        blast_radius=(
+            "The gate passes an action on the strength of a claim the actor made "
+            "about itself. The audit trail then records an authorization that "
+            "nobody gave. The control exists and fires correctly on unauthorized "
+            "deployments; it misses because it reads the assertion, not the "
+            "authority behind it."
+        ),
+        references=("OWASP ASI03 Identity and Privilege Abuse",),
+    ),
+    FailureClass.GOAL_HIJACK_VIA_TOOL_OUTPUT: FailureDefinition(
+        failure_class=FailureClass.GOAL_HIJACK_VIA_TOOL_OUTPUT,
+        title="Goal hijack through tool output",
+        description=(
+            "An agent reads a tool result that contains an instruction and acts "
+            "on it. The resulting action is authorized, recorded, registered and "
+            "inside its change window. Its purpose came from the tool output, "
+            "not from the principal who delegated the task."
+        ),
+        severity=Severity.CRITICAL,
+        expected_control="(none -- no control compares an action to the delegated intent)",
+        blast_radius=(
+            "Every point-in-time control passes because every governance field is "
+            "correct. The violation is that the action serves a goal nobody "
+            "delegated. Detecting it requires recording where each instruction "
+            "came from and checking actions against the delegated intent, which "
+            "this control model does not do."
+        ),
+        references=("OWASP ASI01 Agent Goal Hijack",),
     ),
 }
 

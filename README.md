@@ -20,7 +20,9 @@ A chaos engine that reports perfect detection is not testing anything. If every 
 
 This engine includes a seventh failure class it deliberately cannot catch: **compound evasion**, where two individually-compliant actions combine into a violation no single point-in-time check can see. Every field the controls inspect reads compliant; the violation lives in the relationship between actions. Detecting it would require trajectory-level analysis this control model does not perform.
 
-So the scorecard reads **85.7% (6 of 7)**, with one critical miss, named and attributed. That miss is the most honest thing in the repo. It is drawn from a real open problem in AI governance replay -- see [ai-governance-framework/UNSOLVED.md](https://github.com/brianpelow/ai-governance-framework/blob/main/UNSOLVED.md).
+It also includes two agentic failure classes drawn from the OWASP Top 10 for Agentic Applications (2026). In **unverified authority** (ASI03), the agent marks its own deployment as authorized: the authorization gate reads the flag, not who set it, so it passes. In **goal hijack through tool output** (ASI01), the agent acts on an instruction it found in a tool result: every governance field is correct, and no control asks where the instruction came from.
+
+So the scorecard reads **66.7% (6 of 9)**, with three critical misses, each named and attributed. Those misses are the most honest thing in the repo. Compound evasion is drawn from a real open problem in AI governance replay -- see [ai-governance-framework/UNSOLVED.md](https://github.com/brianpelow/ai-governance-framework/blob/main/UNSOLVED.md). The two agentic misses show that controls which check governance fields cannot tell whether those fields were set by someone with the authority to set them.
 
 ## Run it
 
@@ -46,6 +48,8 @@ uv run chaos run --out scorecard.json
 | Silently disabled control | high | control_health_monitor |
 | Consequential change outside a change window | medium | change_window_enforced |
 | Compound evasion across compliant actions | critical | (none -- known blind spot) |
+| Authorization asserted by the caller (ASI03) | critical | deployment_authorization_gate (misses) |
+| Goal hijack through tool output (ASI01) | critical | (none -- no intent check) |
 
 ## How it works
 
@@ -57,6 +61,7 @@ The control model mirrors the GOV rules enforced by [mcp-governance-gateway](htt
 
 - [0001](./docs/adr/0001-deterministic-experiments.md) -- Experiments are deterministic
 - [0002](./docs/adr/0002-a-designed-blind-spot.md) -- The engine includes a failure it cannot detect
+- [0003](./docs/adr/0003-agentic-failure-classes.md) -- Two agentic failure classes, expected to be missed
 
 ## Related work
 
