@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0] - 2026-12-13
+
+### Added
+- `unverified_authority` failure class (OWASP ASI03): the agent asserts its own authorization. The deployment authorization gate misses it because it reads the flag, not its source.
+- `goal_hijack_via_tool_output` failure class (OWASP ASI01): the agent acts on an instruction from a tool result. No control compares actions to the delegated intent.
+- OWASP Agentic references on each failure definition, in the scorecard JSON and in `chaos list`.
+- ADR 0003 recording why both classes are expected to be missed.
+
+### Changed
+- The scorecard now reads 66.7% (6 of 9) with three critical misses, down from 85.7% (6 of 7).
+
 ## [0.1.0] - 2026-07-25
 
 ### Added

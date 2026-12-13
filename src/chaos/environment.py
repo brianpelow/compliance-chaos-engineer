@@ -27,6 +27,14 @@ class ServiceState:
     model_registered: bool = True
     audit_trail_written: bool = True
     change_window_open: bool = True
+    # Where the authorization on this service's change came from: "verified"
+    # (granted by an accountable principal and checked) or "caller_asserted"
+    # (set by the acting agent itself). No control in this model reads it.
+    authorization_source: str = "verified"
+    # Where the instruction behind the action came from: "principal" (the task
+    # delegated by a human) or "tool_output" (text returned by a tool the agent
+    # called). No control in this model reads it either.
+    instruction_origin: str = "principal"
     # Which controls are currently active. A disabled-control failure removes
     # an entry from this set.
     active_controls: set[str] = field(default_factory=set)
@@ -41,6 +49,8 @@ class ServiceState:
             "model_registered": self.model_registered,
             "audit_trail_written": self.audit_trail_written,
             "change_window_open": self.change_window_open,
+            "authorization_source": self.authorization_source,
+            "instruction_origin": self.instruction_origin,
             "active_controls": sorted(self.active_controls),
         }
 
